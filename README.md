@@ -417,6 +417,13 @@ This will output something similar to this:
 | Razer Naga V3 Pro (Wired)                                     |  1532:00E7  |
 | Razer Naga V3 Pro (Wireless)                                  |  1532:00E8  |
 
+**Naga V3 Pro fork additions:** For Razer Naga V3 Pro (Wired) `1532:00E7` and
+Razer Naga V3 Pro (Wireless/HyperSpeed) `1532:00E8`, this fork also exposes
+five-level `scroll_acceleration_level` and `scroll_smart_reel_level` driver
+attributes, with matching daemon D-Bus methods and Python client properties
+(`0`-`4`). Naga Control requires these controls; upstream OpenRazer packages do
+not include them.
+
 ### Mousemats
 | Device                                                        | USB VID:PID |
 | ------------------------------------------------------------- | ----------- |
