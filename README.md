@@ -39,12 +39,14 @@ consent and pacman shows its own prompts:
 curl -fsSL https://raw.githubusercontent.com/keteflips/naga-control/main/install.sh -o install.sh && bash install.sh --install-openrazer
 ```
 
-Install the build prerequisites first: `base-devel`, `git`, `dkms`, `bsdtar`
-(libarchive), system Python 3, and headers/toolchain matching the running
-kernel (`linux-headers`, plus `clang`, `llvm`, and `lld` on Clang kernels).
-FUSE2 and a normal user systemd desktop session are also required. Never run
-the installer, GUI, or service as root. Reboot and log in again after OpenRazer
-packages are installed.
+The local build resolves the current `scroll-level-controls` commit and accepts
+it only after verifying it is a clean descendant of the pinned baseline. Install
+the build prerequisites first: `base-devel`, `git`, `dkms`, `bsdtar` (libarchive),
+system Python 3, and headers/toolchain matching the running kernel
+(`linux-headers`, plus `clang`, `llvm`, and `lld` on Clang kernels). FUSE2 and a
+normal user systemd desktop session are also required. Never run the installer,
+GUI, or service as root. Reboot and log in again after OpenRazer packages are
+installed.
 
 **Ubuntu/Debian (manual backend, copy and paste):** build the three matching
 packages from this pinned fork using Naga Control's unprivileged builder, then
