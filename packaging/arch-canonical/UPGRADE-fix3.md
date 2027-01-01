@@ -25,13 +25,12 @@ makepkg --packagelist
 `OPENRAZER_COMMIT` is mandatory and must be the full commit SHA of the combined
 commit. The recipe pins that exact SHA for all three packages; branch tips and
 tags are not build inputs. `makepkg --cleanbuild` runs the package `check()`
-gate: the 6 pre-existing suites plus
-`daemon.tests.test_serial_identity`,
-`daemon.tests.test_serial_handover`, and
-`daemon.tests.test_serial_dbus` — 80 tests total, all of which must pass. The
-check environment is private and fake-safe (no inherited D-Bus address,
-isolated `HOME`/`XDG_*`/`TMPDIR` under the builder srcdir, pinned fixture
-root); no live device, udev, daemon, GUI, or hardware test is involved.
+gate: the focused daemon and client suites including scroll level and serial
+tests. On the current `scroll-level-controls` source that is 86 tests total,
+all of which must pass. The check environment is private and fake-safe (no
+inherited D-Bus address, isolated `HOME`/`XDG_*`/`TMPDIR` under the builder
+srcdir, pinned fixture root); no live device, udev, daemon, GUI, or hardware
+test is involved.
 
 ## 2. Rollback first
 
