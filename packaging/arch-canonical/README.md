@@ -1,14 +1,20 @@
 # Canonical Arch Packages
 
-These local test packages build the driver, daemon, and Python client from the
-same full commit on `naga-v3-pro-compat`. No working-tree overlays are used.
-The compatibility v1 source baseline is tagged `naga-v3-pro-compat-v1` at
-`26b0eeb5ed70d638fa3528851adcd5e58369a7f5`, packaged as `3.12.1.pr2904.fix2-1`.
-See [branch and tag tracking](../../docs/naga-v3-pro-branches.md) for the renamed
-compatibility and legacy branches. The tag does not replace the full SHA build pin.
+These local test packages build the driver, daemon, and Python client from one
+full commit of the active `scroll-level-controls` branch (the companion fork
+required by Naga Control). No working-tree overlays are used. The current
+Naga Control pin is `60d312d4511563016b2eede94bf1a5d50663cbc0`, packaged as
+`3.12.1.pr2904.fix3-1`. The earlier compatibility baseline remains on
+`naga-v3-pro-compat` (`6af8abdc`) and the
+`naga-v3-pro-compat-v1` tag (`26b0eeb5`, packaged as `3.12.1.pr2904.fix2-1`).
+See [branch and tag tracking](../../docs/naga-v3-pro-branches.md) and the
+[README installation section](../../README.md#install-both-repositories-copy-and-paste)
+for copy-and-paste Naga Control plus OpenRazer installation. The full SHA
+always overrides branch/tag names as the build pin.
 
 Commit and push the intended source revision to the fork before building. From
-this directory, with a clean canonical checkout:
+this directory, with a clean checkout at the desired commit on
+`scroll-level-controls`:
 
 ```bash
 export OPENRAZER_COMMIT="$(git rev-parse HEAD)"

@@ -89,6 +89,10 @@ sudo pacman -U openrazer-driver-dkms-local-3.12.1.pr2904.fix3-1-any.pkg.tar.zst 
   idle/wake without daemon restarts, physical button delivery, receiver
   reconnect, and responsive pointer behavior remain pending the attended
   hardware gate.
-- The `naga-v3-pro-compat-v1` tag and the Naga Control published pin stay on
-  fix2 until that attended acceptance passes. Moving the tag or the pin is
-  out of scope for this upgrade.
+- At the time this upgrade guide was written, the `naga-v3-pro-compat-v1` tag
+  and Naga Control pin were on fix2. The active Naga Control pin has since moved
+  to the `scroll-level-controls` companion branch at
+  `60d312d4511563016b2eede94bf1a5d50663cbc0` (fix3 plus scroll level controls);
+  long-term physical acceptance remains pending. See
+  [branch and tag tracking](../../docs/naga-v3-pro-branches.md) for the current
+  series.

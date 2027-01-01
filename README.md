@@ -2,16 +2,108 @@
 
 A collection of Linux drivers for Razer devices - providing kernel drivers, DBus services and Python bindings to interact with the DBus interface.
 
-## Naga V3 Pro fork baseline
+## Required companion fork for Naga Control
 
-This fork's active Naga Control baseline is on `naga-v3-pro-compat`, with source
-tag `naga-v3-pro-compat-v1`. The earlier custom baseline is retained on
-`naga-v3-pro-legacy`. See [branch and tag tracking](docs/naga-v3-pro-branches.md)
-for the former names and exact commits. These are fork-specific references, not
-upstream OpenRazer releases.
+**This repository is a required companion to
+[Naga Control](https://github.com/keteflips/naga-control), not a standalone
+backend for that app.** Both repositories are part of the same setup:
 
-Planned local improvements are tracked in the
+- [`keteflips/naga-control`](https://github.com/keteflips/naga-control) provides
+  the Naga Control installer, AppImage, service, and GUI.
+- This repository (`keteflips/openrazer`) provides the required OpenRazer kernel
+  module, daemon, Python client, and udev rules.
+
+The active branch is `scroll-level-controls` (the default branch), pinned by
+Naga Control 0.6.4 at commit
+`60d312d4511563016b2eede94bf1a5d50663cbc0` (`3.12.1.pr2904.fix3-1`). The full
+commit SHA is authoritative; do not rely on a moving branch tip or on package
+version strings alone, because different commits have used the same version.
+
+### Why this fork is required
+
+Upstream OpenRazer and distribution OpenRazer packages do not expose all the
+Razer Naga V3 Pro functions Naga Control 0.6.4 uses. This fork keeps the Naga
+V3 Pro compatibility and recovery work from the earlier baseline and adds
+five-level scroll acceleration strength and Smart Reel trigger sensitivity,
+with their driver attributes, daemon D-Bus methods, and Python client
+properties. Naga Control requires those capabilities, so upstream OpenRazer
+packages are not interchangeable for this setup.
+
+### Install both repositories (copy and paste)
+
+**Arch/CachyOS with user systemd:** one command installs Naga Control and, when
+the backend is absent, locally builds and installs this pinned fork. It asks for
+consent and pacman shows its own prompts:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/keteflips/naga-control/main/install.sh -o install.sh && bash install.sh --install-openrazer
+```
+
+Install the build prerequisites first: `base-devel`, `git`, `dkms`, `bsdtar`
+(libarchive), system Python 3, and headers/toolchain matching the running
+kernel (`linux-headers`, plus `clang`, `llvm`, and `lld` on Clang kernels).
+FUSE2 and a normal user systemd desktop session are also required. Never run
+the installer, GUI, or service as root. Reboot and log in again after OpenRazer
+packages are installed.
+
+**Ubuntu/Debian (manual backend, copy and paste):** build the three matching
+packages from this pinned fork using Naga Control's unprivileged builder, then
+review and install only those three packages. You need Git, make, dpkg-dev,
+system Python 3.10+, python3-setuptools, matching kernel headers and DKMS:
+
+```bash
+git clone --depth=1 --branch v0.6.4 https://github.com/keteflips/naga-control.git naga-control-v0.6.4
+cd naga-control-v0.6.4
+source_dir=$(mktemp -d)
+output="$PWD/openrazer-fix3-packages"
+mkdir -m 700 "$output"
+git -C "$source_dir" init
+git -C "$source_dir" fetch --depth=1 https://github.com/keteflips/openrazer.git 60d312d4511563016b2eede94bf1a5d50663cbc0
+git -C "$source_dir" checkout --detach FETCH_HEAD
+/usr/bin/python3 -B -m buildpython.openrazer_native --family debian \
+  --pin buildpython/openrazer_packages/pin.conf --source "$source_dir" --output "$output"
+(cd "$output" && sha256sum --strict --check openrazer-native-packages.sha256)
+ls -l "$output"
+```
+
+Review `native-build.json`, dependencies, conflicts and the archives before
+installing; quit Naga Control or stop other OpenRazer clients before a backend
+change. From the same checkout root, install the exact three matching packages:
+
+```bash
+sudo apt install \
+  ./openrazer-fix3-packages/openrazer-driver-dkms-local_3.12.1.pr2904.fix3-1_all.deb \
+  ./openrazer-fix3-packages/openrazer-daemon-local_3.12.1.pr2904.fix3-1_all.deb \
+  ./openrazer-fix3-packages/python-openrazer-local_3.12.1.pr2904.fix3-1_all.deb
+```
+
+Then install the Naga Control AppImage (the installer is app-only on non-Arch
+hosts, so this backend must be installed first):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/keteflips/naga-control/main/install.sh -o install.sh && bash install.sh
+```
+
+**Fedora/openSUSE:** use the same builder with `--family fedora` or
+`--family opensuse`, then install the three resulting matching `-local` RPMs
+together with the native package manager. This native route is experimental.
+
+**Other distributions:** follow the unprivileged source-staging route in the
+[Naga Control Required OpenRazer guide](https://github.com/keteflips/naga-control/blob/main/docs/release-notes.md#required-openrazer).
+
+After any backend change, reboot/re-login and verify DKMS, `openrazer` group
+membership, `/usr/share/doc/<package>/source-commit`, and the user daemon.
+A successful build or install does not establish hardware acceptance.
+
+### Branch and tag tracking
+
+`scroll-level-controls` is the active branch of this fork. The earlier Naga V3
+Pro compatibility baseline remains on `naga-v3-pro-compat` (including the
+`naga-v3-pro-compat-v1` tag), and older work remains on `naga-v3-pro-legacy`.
+See [branch and tag tracking](docs/naga-v3-pro-branches.md) for exact commits
+and history. Planned local improvements are tracked in the
 [dock and 8 kHz implementation plan](docs/naga-v3-pro-dock-8k-implementation-plan.md).
+These are fork-specific references, not upstream OpenRazer releases.
 
 ## Something not working?
 
@@ -22,6 +114,10 @@ If the troubleshooting guide did not pinpoint the problem, [try searching open/c
 ---
 
 ## Installation
+
+> **Naga Control users:** the upstream distribution packages listed below do not
+> include this fork's Naga V3 Pro scroll level controls. Install the companion
+> fork as described above before using Naga Control.
 
 Official packages are available for these distributions (and their derivatives):
 

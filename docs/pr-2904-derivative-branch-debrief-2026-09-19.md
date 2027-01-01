@@ -15,7 +15,7 @@ the separate local baseline branch or its testing notes.
 
 The branch is a derivative of the exact OpenRazer PR `#2904` revision tested on
 September 19, 2026. It does not modify the contributor's repository or PR
-branch. The fixes exist on the Rainexn0b fork and can be reviewed or
+branch. The fixes exist on this fork (`keteflips/openrazer`) and can be reviewed or
 cherry-picked separately.
 
 - Upstream PR: <https://github.com/openrazer/openrazer/pull/2904>
@@ -23,7 +23,7 @@ cherry-picked separately.
 - Contributor branch: `add-naga-v3-pro-support`
 - Exact contributor commit used as the base:
   `7a6d39784cfc22c07205a8e43f5f64cf03399710`
-- Fix branch: <https://github.com/Rainexn0b/openrazer/tree/naga-v3-pro-compat>
+- Fix branch: <https://github.com/keteflips/openrazer/tree/naga-v3-pro-compat>
 - Historical test worktree: `/home/cyril/Projects/openrazer-pr2904-as-is`
 
 ## Branch lineage

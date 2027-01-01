@@ -5,7 +5,7 @@ pkgver=3.12.1.pr2904.fix3
 pkgrel=1
 pkgdesc='OpenRazer canonical PR 2904 derivative with Naga recovery, lifetime, and serial-collision fixes'
 arch=('any')
-url='https://github.com/Rainexn0b/openrazer'
+url='https://github.com/keteflips/openrazer'
 license=('GPL-2.0-or-later')
 makedepends=('git' 'python-setuptools')
 
@@ -14,7 +14,7 @@ if [[ ! $_commit =~ ^[0-9a-f]{40}$ ]]; then
     printf 'Set OPENRAZER_COMMIT to the full committed canonical source SHA.\n' >&2
     return 1
 fi
-source=("openrazer::git+https://github.com/Rainexn0b/openrazer.git#commit=$_commit")
+source=("openrazer::git+https://github.com/keteflips/openrazer.git#commit=$_commit")
 sha256sums=('SKIP')
 
 prepare() {
