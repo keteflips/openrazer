@@ -109,11 +109,53 @@ class MouseScrollWheelTest(unittest.TestCase):
         self.assertNotIn('get_scroll_mode_options', mouse.RazerNagaV2ProWired.METHODS)
         self.assertNotIn('get_scroll_mode_options', mouse.RazerBasilisk.METHODS)
 
+    def test_naga_scroll_level_controls(self):
+        controls = ('get_scroll_acceleration_level', 'set_scroll_acceleration_level',
+                    'get_scroll_smart_reel_level', 'set_scroll_smart_reel_level')
+        for device_class in NAGA_DEVICES:
+            with self.subTest(device=device_class.__name__):
+                for method in controls:
+                    self.assertEqual(device_class.METHODS.count(method), 1)
+                    self.assertTrue(getattr(dbus_methods, method).endpoint)
+        for device_class in BASILISK_DEVICES:
+            with self.subTest(device=device_class.__name__):
+                for method in controls:
+                    self.assertNotIn(method, device_class.METHODS)
+
+    def test_scroll_levels_write_and_read_sysfs(self):
+        for attribute in ('scroll_acceleration_level', 'scroll_smart_reel_level'):
+            for level in range(5):
+                with self.subTest(attribute=attribute, level=level):
+                    device = self.make_device(mouse.RazerNagaV3ProWireless)
+                    with patch('builtins.open', mock_open(read_data=str(level))) as driver_open:
+                        getattr(mouse_scroll_wheel, 'set_' + attribute)(device, dbus.Byte(level))
+                        result = getattr(mouse_scroll_wheel, 'get_' + attribute)(device)
+                    self.assertEqual(result, level)
+                    self.assertIs(type(result), int)
+                    driver_open().write.assert_called_once_with(str(level))
+                    self.assertEqual(driver_open.call_args_list[0].args, ('/fake/mouse/' + attribute, 'w'))
+                    self.assertEqual(driver_open.call_args_list[1].args, ('/fake/mouse/' + attribute, 'r'))
+
+    def test_invalid_scroll_levels_do_not_touch_sysfs(self):
+        for attribute in ('scroll_acceleration_level', 'scroll_smart_reel_level'):
+            for level in (-1, 5, 255):
+                with self.subTest(attribute=attribute, level=level):
+                    device = self.make_device(mouse.RazerNagaV3ProWireless)
+                    with patch('builtins.open', mock_open()) as driver_open:
+                        with self.assertRaises(ValueError):
+                            getattr(mouse_scroll_wheel, 'set_' + attribute)(device, level)
+                    driver_open.assert_not_called()
+                    device.get_driver_path.assert_not_called()
+
     def test_scroll_endpoint_signatures(self):
         for method, name, in_sig, out_sig in (
                 (mouse_scroll_wheel.set_scroll_mode, 'setScrollMode', 'y', None),
                 (mouse_scroll_wheel.get_scroll_mode, 'getScrollMode', None, 'y'),
-                (mouse_scroll_wheel.get_scroll_mode_options, 'getScrollModeOptions', None, 'as')):
+                (mouse_scroll_wheel.get_scroll_mode_options, 'getScrollModeOptions', None, 'as'),
+                (mouse_scroll_wheel.set_scroll_acceleration_level, 'setScrollAccelerationLevel', 'y', None),
+                (mouse_scroll_wheel.get_scroll_acceleration_level, 'getScrollAccelerationLevel', None, 'y'),
+                (mouse_scroll_wheel.set_scroll_smart_reel_level, 'setScrollSmartReelLevel', 'y', None),
+                (mouse_scroll_wheel.get_scroll_smart_reel_level, 'getScrollSmartReelLevel', None, 'y')):
             with self.subTest(method=name):
                 self.assertEqual(method.interface, 'razer.device.scroll')
                 self.assertEqual(method.name, name)

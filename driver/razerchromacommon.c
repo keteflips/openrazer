@@ -1637,6 +1637,34 @@ struct razer_report razer_chroma_misc_get_scroll_acceleration(void)
 }
 
 /**
+ * Set scroll wheel acceleration level on the device (0 = lowest, 4 = highest)
+ *
+ * Status Trans Packet Proto DataSize Class CMD Args
+ * 00     1f    0000   00    02       02    22  01XX    | SET SCROLL WHEEL ACCELERATION LEVEL (VARSTR, XX = 0-4)
+ */
+struct razer_report razer_chroma_misc_set_scroll_acceleration_level(unsigned int acceleration_level)
+{
+    struct razer_report report = get_razer_report(0x02, 0x22, 0x02);
+
+    report.arguments[0] = VARSTORE;
+    report.arguments[1] = acceleration_level;
+
+    return report;
+}
+
+/**
+ * Get scroll wheel acceleration level from the device
+ */
+struct razer_report razer_chroma_misc_get_scroll_acceleration_level(void)
+{
+    struct razer_report report = get_razer_report(0x02, 0xA2, 0x02);
+
+    report.arguments[0] = VARSTORE;
+
+    return report;
+}
+
+/**
  * Set scroll wheel "smart reel" on/off on the device.
  * Smart reel automatically changes scroll wheel mode from tactile to free spin and back depending on scroll speed.
  *
@@ -1660,6 +1688,35 @@ struct razer_report razer_chroma_misc_set_scroll_smart_reel(bool smart_reel)
 struct razer_report razer_chroma_misc_get_scroll_smart_reel(void)
 {
     struct razer_report report = get_razer_report(0x02, 0x97, 0x02);
+
+    report.arguments[0] = VARSTORE;
+
+    return report;
+}
+
+/**
+ * Set scroll wheel "smart reel" sensitivity level on the device
+ * (0 = lowest, 4 = highest trigger threshold)
+ *
+ * Status Trans Packet Proto DataSize Class CMD Args
+ * 00     1f    0000   00    02       02    23  01XX    | SET SCROLL WHEEL SMART REEL LEVEL (VARSTR, XX = 0-4)
+ */
+struct razer_report razer_chroma_misc_set_scroll_smart_reel_level(unsigned int smart_reel_level)
+{
+    struct razer_report report = get_razer_report(0x02, 0x23, 0x02);
+
+    report.arguments[0] = VARSTORE;
+    report.arguments[1] = smart_reel_level;
+
+    return report;
+}
+
+/**
+ * Get scroll wheel "smart reel" sensitivity level from the device
+ */
+struct razer_report razer_chroma_misc_get_scroll_smart_reel_level(void)
+{
+    struct razer_report report = get_razer_report(0x02, 0xA3, 0x02);
 
     report.arguments[0] = VARSTORE;
 

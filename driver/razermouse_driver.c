@@ -3159,6 +3159,54 @@ static ssize_t razer_attr_read_scroll_acceleration(struct device *dev, struct de
 }
 
 /**
+ * Write device file "scroll_acceleration_level"
+ *
+ * Sets the scroll wheel acceleration level (0 = lowest, 4 = highest).
+ */
+static ssize_t razer_attr_write_scroll_acceleration_level(struct device *dev, struct device_attribute *attr, const char *buf, size_t count)
+{
+    struct razer_mouse_device *device = dev_get_drvdata(dev);
+    struct razer_report request = {0};
+    struct razer_report response = {0};
+    unsigned int level;
+    int err;
+
+    if (kstrtouint(buf, 0, &level) < 0 || level > 4)
+        return -EINVAL;
+
+    request = razer_chroma_misc_set_scroll_acceleration_level(level);
+    request.transaction_id.id = 0x1f;
+
+    err = razer_send_payload(device, &request, &response);
+    if (err)
+        return err;
+
+    return count;
+}
+
+/**
+ * Read device file "scroll_acceleration_level"
+ *
+ * Gets the scroll wheel acceleration level (0 = lowest, 4 = highest).
+ */
+static ssize_t razer_attr_read_scroll_acceleration_level(struct device *dev, struct device_attribute *attr, char *buf)
+{
+    struct razer_mouse_device *device = dev_get_drvdata(dev);
+    struct razer_report request = {0};
+    struct razer_report response = {0};
+    int err;
+
+    request = razer_chroma_misc_get_scroll_acceleration_level();
+    request.transaction_id.id = 0x1f;
+
+    err = razer_send_payload(device, &request, &response);
+    if (err)
+        return err;
+
+    return sysfs_emit(buf, "%d\n", response.arguments[1]);
+}
+
+/**
  * Write device file "scroll_smart_reel"
  *
  * Sets the scroll wheel "smart reel" mode of the mouse.
@@ -3206,6 +3254,56 @@ static ssize_t razer_attr_read_scroll_smart_reel(struct device *dev, struct devi
     int err;
 
     request = razer_chroma_misc_get_scroll_smart_reel();
+    request.transaction_id.id = 0x1f;
+
+    err = razer_send_payload(device, &request, &response);
+    if (err)
+        return err;
+
+    return sysfs_emit(buf, "%d\n", response.arguments[1]);
+}
+
+/**
+ * Write device file "scroll_smart_reel_level"
+ *
+ * Sets the scroll wheel "smart reel" trigger sensitivity level
+ * (0 = lowest, 4 = highest).
+ */
+static ssize_t razer_attr_write_scroll_smart_reel_level(struct device *dev, struct device_attribute *attr, const char *buf, size_t count)
+{
+    struct razer_mouse_device *device = dev_get_drvdata(dev);
+    struct razer_report request = {0};
+    struct razer_report response = {0};
+    unsigned int level;
+    int err;
+
+    if (kstrtouint(buf, 0, &level) < 0 || level > 4)
+        return -EINVAL;
+
+    request = razer_chroma_misc_set_scroll_smart_reel_level(level);
+    request.transaction_id.id = 0x1f;
+
+    err = razer_send_payload(device, &request, &response);
+    if (err)
+        return err;
+
+    return count;
+}
+
+/**
+ * Read device file "scroll_smart_reel_level"
+ *
+ * Gets the scroll wheel "smart reel" trigger sensitivity level
+ * (0 = lowest, 4 = highest).
+ */
+static ssize_t razer_attr_read_scroll_smart_reel_level(struct device *dev, struct device_attribute *attr, char *buf)
+{
+    struct razer_mouse_device *device = dev_get_drvdata(dev);
+    struct razer_report request = {0};
+    struct razer_report response = {0};
+    int err;
+
+    request = razer_chroma_misc_get_scroll_smart_reel_level();
     request.transaction_id.id = 0x1f;
 
     err = razer_send_payload(device, &request, &response);
@@ -6303,6 +6401,8 @@ static DEVICE_ATTR(device_last_activity,      0440, razer_attr_read_device_last_
 static DEVICE_ATTR(scroll_mode,               0660, razer_attr_read_scroll_mode,           razer_attr_write_scroll_mode);
 static DEVICE_ATTR(scroll_acceleration,       0660, razer_attr_read_scroll_acceleration,   razer_attr_write_scroll_acceleration);
 static DEVICE_ATTR(scroll_smart_reel,         0660, razer_attr_read_scroll_smart_reel,     razer_attr_write_scroll_smart_reel);
+static DEVICE_ATTR(scroll_acceleration_level, 0660, razer_attr_read_scroll_acceleration_level, razer_attr_write_scroll_acceleration_level);
+static DEVICE_ATTR(scroll_smart_reel_level,   0660, razer_attr_read_scroll_smart_reel_level,   razer_attr_write_scroll_smart_reel_level);
 
 static DEVICE_ATTR(tilt_hwheel,               0660, razer_attr_read_tilt_hwheel,           razer_attr_write_tilt_hwheel);
 static DEVICE_ATTR(tilt_repeat,               0660, razer_attr_read_tilt_repeat,           razer_attr_write_tilt_repeat);
@@ -7725,7 +7825,9 @@ static int razer_mouse_probe(struct hid_device *hdev, const struct hid_device_id
 
             CREATE_DEVICE_FILE(&hdev->dev, &dev_attr_scroll_mode);
             CREATE_DEVICE_FILE(&hdev->dev, &dev_attr_scroll_acceleration);
+            CREATE_DEVICE_FILE(&hdev->dev, &dev_attr_scroll_acceleration_level);
             CREATE_DEVICE_FILE(&hdev->dev, &dev_attr_scroll_smart_reel);
+            CREATE_DEVICE_FILE(&hdev->dev, &dev_attr_scroll_smart_reel_level);
 
             CREATE_DEVICE_FILE(&hdev->dev, &dev_attr_matrix_brightness);
             CREATE_DEVICE_FILE(&hdev->dev, &dev_attr_matrix_effect_spectrum);
@@ -8978,7 +9080,9 @@ static void razer_mouse_disconnect(struct hid_device *hdev)
 
             device_remove_file(&hdev->dev, &dev_attr_scroll_mode);
             device_remove_file(&hdev->dev, &dev_attr_scroll_acceleration);
+            device_remove_file(&hdev->dev, &dev_attr_scroll_acceleration_level);
             device_remove_file(&hdev->dev, &dev_attr_scroll_smart_reel);
+            device_remove_file(&hdev->dev, &dev_attr_scroll_smart_reel_level);
 
             device_remove_file(&hdev->dev, &dev_attr_matrix_brightness);
             device_remove_file(&hdev->dev, &dev_attr_matrix_effect_spectrum);

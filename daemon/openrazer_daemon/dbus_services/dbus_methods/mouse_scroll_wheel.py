@@ -8,6 +8,9 @@ SCROLL_MODES_BY_VERSION = {
     2: ["tactile", "free_spin", "precision_tactile"],
 }
 
+# Scroll acceleration and Smart Reel sensitivity levels, as Synapse offers them
+SCROLL_ASSIST_MAX_LEVEL = 4
+
 
 @endpoint('razer.device.scroll', 'setScrollMode', in_sig='y')
 def set_scroll_mode(self, mode):
@@ -121,3 +124,73 @@ def get_scroll_smart_reel(self):
 
     with open(driver_path, 'r') as driver_file:
         return bool(int(driver_file.read().strip()))
+
+
+@endpoint('razer.device.scroll', 'setScrollAccelerationLevel', in_sig='y')
+def set_scroll_acceleration_level(self, level):
+    """
+    Set the device's scroll acceleration level
+
+    :param level: The level to set (0 = lowest, 4 = highest)
+    :type level: int
+    """
+    self.logger.debug("DBus call set_scroll_acceleration_level")
+
+    if level < 0 or level > SCROLL_ASSIST_MAX_LEVEL:
+        raise ValueError("level has to be in the range of 0 and {0}".format(SCROLL_ASSIST_MAX_LEVEL))
+
+    driver_path = self.get_driver_path('scroll_acceleration_level')
+
+    with open(driver_path, 'w') as driver_file:
+        driver_file.write(str(int(level)))
+
+
+@endpoint('razer.device.scroll', 'getScrollAccelerationLevel', out_sig='y')
+def get_scroll_acceleration_level(self):
+    """
+    Get the device's scroll acceleration level
+
+    :return: The device's current scroll acceleration level (0 = lowest, 4 = highest)
+    :rtype: int
+    """
+    self.logger.debug("DBus call get_scroll_acceleration_level")
+
+    driver_path = self.get_driver_path('scroll_acceleration_level')
+
+    with open(driver_path, 'r') as driver_file:
+        return int(driver_file.read().strip())
+
+
+@endpoint('razer.device.scroll', 'setScrollSmartReelLevel', in_sig='y')
+def set_scroll_smart_reel_level(self, level):
+    """
+    Set the device's "smart reel" sensitivity level
+
+    :param level: The level to set (0 = lowest, 4 = highest)
+    :type level: int
+    """
+    self.logger.debug("DBus call set_scroll_smart_reel_level")
+
+    if level < 0 or level > SCROLL_ASSIST_MAX_LEVEL:
+        raise ValueError("level has to be in the range of 0 and {0}".format(SCROLL_ASSIST_MAX_LEVEL))
+
+    driver_path = self.get_driver_path('scroll_smart_reel_level')
+
+    with open(driver_path, 'w') as driver_file:
+        driver_file.write(str(int(level)))
+
+
+@endpoint('razer.device.scroll', 'getScrollSmartReelLevel', out_sig='y')
+def get_scroll_smart_reel_level(self):
+    """
+    Get the device's "smart reel" sensitivity level
+
+    :return: The device's current smart reel level (0 = lowest, 4 = highest)
+    :rtype: int
+    """
+    self.logger.debug("DBus call get_scroll_smart_reel_level")
+
+    driver_path = self.get_driver_path('scroll_smart_reel_level')
+
+    with open(driver_path, 'r') as driver_file:
+        return int(driver_file.read().strip())

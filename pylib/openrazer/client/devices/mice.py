@@ -279,3 +279,63 @@ class RazerMouse(__RazerDevice):
             self._dbus_interfaces['scroll'].setScrollSmartReel(enabled)
         else:
             raise NotImplementedError()
+
+    @property
+    def scroll_acceleration_level(self) -> int:
+        """
+        Get the device's scroll acceleration level
+
+        :return: The device's scroll acceleration level (0 = lowest, 4 = highest)
+        :rtype: int
+
+        :raises NotImplementedError: If function is not supported
+        """
+        if self.has('scroll_acceleration_level'):
+            return int(self._dbus_interfaces['scroll'].getScrollAccelerationLevel())
+        else:
+            raise NotImplementedError()
+
+    @scroll_acceleration_level.setter
+    def scroll_acceleration_level(self, level: int) -> None:
+        """
+        Set the device's scroll acceleration level
+
+        :param level: 0 = lowest, 4 = highest
+        :type level: int
+
+        :raises NotImplementedError: If function is not supported
+        """
+        if self.has('scroll_acceleration_level'):
+            self._dbus_interfaces['scroll'].setScrollAccelerationLevel(level)
+        else:
+            raise NotImplementedError()
+
+    @property
+    def scroll_smart_reel_level(self) -> int:
+        """
+        Get the device's "smart reel" sensitivity level
+
+        :return: The device's smart reel sensitivity level (0 = lowest, 4 = highest)
+        :rtype: int
+
+        :raises NotImplementedError: If function is not supported
+        """
+        if self.has('scroll_smart_reel_level'):
+            return int(self._dbus_interfaces['scroll'].getScrollSmartReelLevel())
+        else:
+            raise NotImplementedError()
+
+    @scroll_smart_reel_level.setter
+    def scroll_smart_reel_level(self, level: int) -> None:
+        """
+        Set the device's "smart reel" sensitivity level
+
+        :param level: 0 = lowest, 4 = highest
+        :type level: int
+
+        :raises NotImplementedError: If function is not supported
+        """
+        if self.has('scroll_smart_reel_level'):
+            self._dbus_interfaces['scroll'].setScrollSmartReelLevel(level)
+        else:
+            raise NotImplementedError()

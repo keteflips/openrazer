@@ -1045,7 +1045,9 @@ class RazerNagaV3ProWired(RazerNagaV2ProWired):
         # Scroll wheel controls
         'get_scroll_mode', 'set_scroll_mode', 'get_scroll_mode_options',
         'get_scroll_acceleration', 'set_scroll_acceleration',
+        'get_scroll_acceleration_level', 'set_scroll_acceleration_level',
         'get_scroll_smart_reel', 'set_scroll_smart_reel',
+        'get_scroll_smart_reel_level', 'set_scroll_smart_reel_level',
         # Scroll wheel
         'get_scroll_brightness', 'set_scroll_brightness', 'set_scroll_wave', 'set_scroll_static', 'set_scroll_spectrum',
         'set_scroll_none', 'set_scroll_reactive', 'set_scroll_breath_random', 'set_scroll_breath_single', 'set_scroll_breath_dual']

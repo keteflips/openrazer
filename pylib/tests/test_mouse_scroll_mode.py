@@ -13,7 +13,9 @@ from openrazer.client.devices.mice import RazerMouse
 SCROLL_METHODS = (
     'getScrollMode', 'setScrollMode', 'getScrollModeOptions',
     'getScrollAcceleration', 'setScrollAcceleration',
+    'getScrollAccelerationLevel', 'setScrollAccelerationLevel',
     'getScrollSmartReel', 'setScrollSmartReel',
+    'getScrollSmartReelLevel', 'setScrollSmartReelLevel',
 )
 
 
@@ -45,13 +47,16 @@ class MouseScrollModeTest(unittest.TestCase):
                 patch.object(devices, '_RazerFX'):
             mouse = RazerMouse('FAKE_SERIAL')
         session_bus.return_value.get_object.assert_called_once_with('org.razer', '/org/razer/device/FAKE_SERIAL')
+        scroll_methods = ('getScrollMode', 'getScrollAcceleration', 'getScrollAccelerationLevel',
+                          'getScrollSmartReel', 'getScrollSmartReelLevel')
         self.assertEqual(call(mouse._dbus, 'razer.device.scroll') in interface.call_args_list,
-                         any(name in methods for name in ('getScrollMode', 'getScrollAcceleration', 'getScrollSmartReel')))
+                         any(name in methods for name in scroll_methods))
         return mouse
 
     def test_introspection_registers_scroll_capabilities_and_interface(self):
         mouse = self.make_mouse()
-        for capability in ('scroll_mode', 'scroll_mode_options', 'scroll_acceleration', 'scroll_smart_reel'):
+        for capability in ('scroll_mode', 'scroll_mode_options', 'scroll_acceleration',
+                            'scroll_acceleration_level', 'scroll_smart_reel', 'scroll_smart_reel_level'):
             self.assertTrue(mouse.has(capability))
             self.assertTrue(mouse.capabilities[capability])
         self.assertIs(mouse._dbus_interfaces['scroll'], self.scroll)
@@ -95,7 +100,8 @@ class MouseScrollModeTest(unittest.TestCase):
 
     def test_missing_scroll_endpoints_raise_without_dbus_calls(self):
         mouse = self.make_mouse(())
-        for capability in ('scroll_mode', 'scroll_mode_options', 'scroll_acceleration', 'scroll_smart_reel'):
+        for capability in ('scroll_mode', 'scroll_mode_options', 'scroll_acceleration',
+                            'scroll_acceleration_level', 'scroll_smart_reel', 'scroll_smart_reel_level'):
             with self.subTest(capability=capability):
                 self.assertFalse(mouse.has(capability))
                 with self.assertRaises(NotImplementedError):
@@ -121,6 +127,33 @@ class MouseScrollModeTest(unittest.TestCase):
                 mouse.scroll_smart_reel = enabled
                 self.scroll.setScrollAcceleration.assert_called_once_with(enabled)
                 self.scroll.setScrollSmartReel.assert_called_once_with(enabled)
+
+    def test_scroll_assist_levels_are_integers_and_written(self):
+        mouse = self.make_mouse()
+        for attribute, getter, setter in (
+                ('scroll_acceleration_level', 'getScrollAccelerationLevel', 'setScrollAccelerationLevel'),
+                ('scroll_smart_reel_level', 'getScrollSmartReelLevel', 'setScrollSmartReelLevel')):
+            for level in range(5):
+                with self.subTest(attribute=attribute, level=level):
+                    self.scroll.reset_mock()
+                    getattr(self.scroll, getter).return_value = dbus.Byte(level)
+                    result = getattr(mouse, attribute)
+                    self.assertEqual(result, level)
+                    self.assertIs(type(result), int)
+                    setattr(mouse, attribute, level)
+                    getattr(self.scroll, getter).assert_called_once_with()
+                    getattr(self.scroll, setter).assert_called_once_with(level)
+        self.assertEqual(typing.get_type_hints(RazerMouse.scroll_acceleration_level.fget)['return'], int)
+        self.assertEqual(typing.get_type_hints(RazerMouse.scroll_smart_reel_level.fget)['return'], int)
+
+    def test_missing_scroll_level_endpoints_raise(self):
+        mouse = self.make_mouse(('getScrollMode', 'setScrollMode'))
+        for capability in ('scroll_acceleration_level', 'scroll_smart_reel_level'):
+            with self.subTest(capability=capability):
+                self.assertFalse(mouse.has(capability))
+                with self.assertRaises(NotImplementedError):
+                    getattr(mouse, capability)
+        self.assertEqual(self.scroll.mock_calls, [])
 
     def test_scroll_options_are_read_only(self):
         mouse = self.make_mouse()

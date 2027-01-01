@@ -71,7 +71,9 @@ class RazerDevice(object):
             'scroll_mode': self._has_feature('razer.device.scroll', ('getScrollMode', 'setScrollMode')),
             'scroll_mode_options': self._has_feature('razer.device.scroll', 'getScrollModeOptions'),
             'scroll_acceleration': self._has_feature('razer.device.scroll', ('getScrollAcceleration', 'setScrollAcceleration')),
+            'scroll_acceleration_level': self._has_feature('razer.device.scroll', ('getScrollAccelerationLevel', 'setScrollAccelerationLevel')),
             'scroll_smart_reel': self._has_feature('razer.device.scroll', ('getScrollSmartReel', 'setScrollSmartReel')),
+            'scroll_smart_reel_level': self._has_feature('razer.device.scroll', ('getScrollSmartReelLevel', 'setScrollSmartReelLevel')),
 
             # Default device is a chroma so lighting capabilities
             'lighting': self._has_feature('razer.device.lighting.chroma'),
@@ -241,7 +243,8 @@ class RazerDevice(object):
             self._dbus_interfaces['macro_mode_led'] = _dbus.Interface(self._dbus, "razer.device.led.macromode")
         if self.has('lighting_profile_led_red') or self.has('lighting_profile_led_green') or self.has('lighting_profile_led_blue'):
             self._dbus_interfaces['profile_led'] = _dbus.Interface(self._dbus, "razer.device.lighting.profile_led")
-        if self.has('scroll_mode') or self.has('scroll_acceleration') or self.has('scroll_smart_reel'):
+        if (self.has('scroll_mode') or self.has('scroll_acceleration') or self.has('scroll_acceleration_level')
+                or self.has('scroll_smart_reel') or self.has('scroll_smart_reel_level')):
             self._dbus_interfaces['scroll'] = _dbus.Interface(self._dbus, "razer.device.scroll")
 
     def _get_available_features(self) -> dict[str, list[str]]:

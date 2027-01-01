@@ -155,8 +155,14 @@ struct razer_report razer_chroma_misc_get_scroll_mode_v2(void);
 struct razer_report razer_chroma_misc_set_scroll_acceleration(bool acceleration);
 struct razer_report razer_chroma_misc_get_scroll_acceleration(void);
 
+struct razer_report razer_chroma_misc_set_scroll_acceleration_level(unsigned int acceleration_level);
+struct razer_report razer_chroma_misc_get_scroll_acceleration_level(void);
+
 struct razer_report razer_chroma_misc_set_scroll_smart_reel(bool smart_reel);
 struct razer_report razer_chroma_misc_get_scroll_smart_reel(void);
+
+struct razer_report razer_chroma_misc_set_scroll_smart_reel_level(unsigned int smart_reel_level);
+struct razer_report razer_chroma_misc_get_scroll_smart_reel_level(void);
 
 struct razer_report razer_chroma_misc_get_hyperpolling_wireless_dongle_indicator_led_mode(void);
 
